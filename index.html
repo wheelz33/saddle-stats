@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B2317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Saddle Stats">
+<meta name="application-name" content="Saddle Stats">
+<title>Saddle Stats</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Ultra&display=swap" rel="stylesheet">
+<style>
+:root{
+  --leather:#3B2317; --leather-2:#4B2E1F; --leather-deep:#26150C;
+  --tan:#C9965F; --saddle:#8B5A33;
+  --cream-ink:#FFF6EA; --band-muted:#DCC6AB;
+  --ink:#2B1A12; --ink-2:#6A584B; --rule:#E8E0D6; --wash:#F7F2EB;
+  --page:#FFFFFF;
+  --blue:#1F4E9C; --blue-dark:#173D7C;
+  --warn:#A8430F; --warn-bg:#FBEADF;
+  --display:"Ultra","Rockwell Extra Bold","Rockwell","Clarendon",Georgia,serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --num:"Barlow Semi Condensed","Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.5 var(--body);color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #6C9BE6;outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.muted{color:var(--ink-2)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- leather band (hero) ---------- */
+.band{position:relative;color:var(--cream-ink);padding:30px 0 40px;
+  background-color:var(--leather);
+  background-image:
+    radial-gradient(120% 90% at 15% 0%,rgba(255,232,200,.10),transparent 60%),
+    radial-gradient(90% 80% at 100% 100%,rgba(0,0,0,.28),transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.band::after{content:"";position:absolute;left:14px;right:14px;bottom:12px;border-bottom:2px dashed rgba(201,150,95,.75)}
+.band-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.band-top > div:first-child{flex:1 1 300px;min-width:0}
+.range input{min-width:0;width:100%}
+.range label{flex:1 1 0;min-width:0;max-width:200px}
+.title{font-family:var(--display);font-weight:400;font-size:clamp(2rem,8.5vw,3.9rem);line-height:1;letter-spacing:.01em;margin:0;color:var(--cream-ink);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.team{margin:8px 0 0;font:600 clamp(1.3rem,4.6vw,1.7rem)/1.2 var(--num);letter-spacing:.01em;color:#E9C597}
+.sub{margin:14px 0 0;color:var(--band-muted);font-size:1.05rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.season{appearance:none;-webkit-appearance:none;background:rgba(255,246,234,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F2DDC2' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;border:1.5px solid rgba(201,150,95,.7);border-radius:6px;color:var(--cream-ink);font-weight:600;padding:5px 32px 5px 10px;min-height:36px;cursor:pointer}
+.sub .season{display:inline-block;width:auto;margin-top:0}
+.season option{color:var(--ink);background:#fff}
+.range{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.range label{color:var(--band-muted);font-weight:600;font-size:.88rem}
+.range input{display:block;width:auto;min-width:150px;margin-top:4px;min-height:40px;padding:6px 10px;background:rgba(255,246,234,.08);border:1.5px solid rgba(201,150,95,.7);border-radius:6px;color:var(--cream-ink);font-weight:600;color-scheme:dark}
+.range input:focus{border-color:var(--cream-ink);box-shadow:none}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--band-muted);font-size:.92rem}
+.who .role{border:1px solid rgba(201,150,95,.6);border-radius:4px;padding:1px 7px;color:var(--cream-ink)}
+.link-light{background:none;border:0;color:var(--cream-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+
+.wall{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 4px;margin:22px 0 4px;max-width:940px}
+.ribbon{display:flex;flex-direction:column;align-items:center}
+.ribbon svg{width:100%;max-width:62px;height:auto;display:block;transform-origin:50% 12%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.ribbon .ros-t{display:none}
+.ribbon .count{font:700 1.4rem/1 var(--num);color:var(--cream-ink);margin-top:-2px;font-variant-numeric:tabular-nums}
+.ribbon .lbl{font:600 .8rem/1.2 var(--num);color:var(--band-muted)}
+@media (min-width:560px){
+  .wall{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:26px}
+  .ribbon svg{width:82px;max-width:none}
+  .ribbon .ros-t{display:inline}
+  .ribbon .lbl{display:none}
+  .ribbon .count{font-size:1.65rem;margin-top:-4px}
+}
+@media (min-width:720px){.ribbon svg{width:92px}}
+.ribbon.none svg{opacity:.24;filter:grayscale(.7)}
+.ribbon.none .count{color:rgba(255,246,234,.4)}
+.ros-t{font-family:var(--display)}
+.swing .ribbon svg{animation:swing 950ms cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--i) * 75ms)}
+@keyframes swing{0%{transform:translateY(-16px) rotate(-12deg);opacity:0}55%{transform:translateY(0) rotate(5deg);opacity:1}80%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.swing .ribbon svg{animation:none}}
+.summary{margin:14px 0 0;font-size:1.12rem;line-height:1.45;color:#EEDFCB;max-width:62ch}
+.summary strong{color:var(--cream-ink);font-weight:700}
+
+/* full-height gate screens */
+.gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center}
+.gate .wrap{text-align:center;max-width:520px}
+.gate .hero-icon{width:112px;height:112px;border-radius:25px;display:block;margin:0 auto 18px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.gate .hero-ros{width:120px;height:auto;margin:0 auto 14px;display:block;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.gate .sub{justify-content:center}
+.gate p.msg{color:#EEDFCB;font-size:1.08rem;margin:18px auto 0;max-width:42ch}
+.btn-google{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:#fff;color:#1f1f1f;border:0;border-radius:6px;padding:12px 20px;font-weight:600;font-size:1.05rem;cursor:pointer;min-height:48px}
+.btn-google svg{width:20px;height:20px}
+.fine{color:var(--band-muted);font-size:.92rem;margin-top:14px}
+
+/* rider and horse switch */
+.rider-switch{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.rider-btn{appearance:none;border:1.5px solid rgba(201,150,95,.75);background:transparent;color:var(--cream-ink);border-radius:999px;padding:6px 18px;font-weight:700;font-size:1rem;cursor:pointer;min-height:40px}
+.rider-btn:hover{border-color:var(--cream-ink)}
+.rider-btn[aria-pressed="true"]{background:var(--cream-ink);border-color:var(--cream-ink);color:var(--leather)}
+.horse-switch{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.horse-btn{appearance:none;border:1px solid rgba(201,150,95,.6);background:rgba(255,246,234,.06);color:var(--band-muted);border-radius:6px;padding:4px 12px;font-weight:600;font-size:.92rem;cursor:pointer;min-height:34px}
+.horse-btn[aria-pressed="true"]{background:var(--tan);border-color:var(--tan);color:var(--leather-deep)}
+
+/* ---------- demo strip ---------- */
+.demo{background:var(--wash);border-bottom:1px solid var(--rule);font-size:.92rem}
+.demo-in{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.demo p{margin:0;flex:1 1 280px;color:var(--ink-2)}
+.seg{display:inline-flex;align-items:center;gap:6px}
+.seg button{border:1.5px solid #CDBFAF;background:#fff;border-radius:5px;padding:4px 10px;font-weight:600;cursor:pointer;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--leather);border-color:var(--leather);color:var(--cream-ink)}
+
+/* ---------- nav ---------- */
+.tabs{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.tabs .wrap{display:flex;align-items:center;gap:2px;min-height:58px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;font-weight:600;font-size:1.02rem;color:var(--ink-2);padding:17px 10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--blue)}
+.btn-primary{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:600;font-size:1rem;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn-primary:hover{background:var(--blue-dark)}
+.add-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+.add-btn svg{width:18px;height:18px}
+@media (max-width:639px){
+  .add-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;border-radius:999px;padding:14px 20px;box-shadow:0 8px 22px rgba(23,61,124,.38)}
+}
+
+/* ---------- main ---------- */
+main.wrap{padding-top:34px;padding-bottom:110px}
+.sec{margin-bottom:44px}
+.sec-h{font-family:var(--display);font-weight:400;font-size:1.65rem;line-height:1.15;margin:0 0 6px}
+.sec-note{margin:0 0 16px;color:var(--ink-2)}
+.empty{padding:40px 0;max-width:46ch}
+.empty h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0 0 8px}
+
+/* personal bests */
+.pb{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.pb-row{display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"ico name time" "ico where spark";column-gap:12px;row-gap:2px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:14px 6px;cursor:pointer}
+.pb-row:hover{background:var(--wash)}
+.pb-row .ev-ico{grid-area:ico;align-self:start;margin-top:3px}
+.pb-name{grid-area:name;font-weight:700;font-size:1.12rem}
+.pb-where{grid-area:where;color:var(--ink-2);font-size:.92rem}
+.pb-time{grid-area:time;justify-self:end;font:700 1.7rem/1 var(--num);font-variant-numeric:tabular-nums}
+.pb-time small{font-size:.9rem;font-weight:600;color:var(--ink-2);margin-left:2px}
+.pb-spark{grid-area:spark;justify-self:end}
+@media (min-width:700px){.pb-row{grid-template-columns:28px 1fr 120px 130px;grid-template-areas:"ico name spark time" "ico where spark time";column-gap:20px}.pb-time{align-self:center}.pb-spark{justify-self:center}}
+.pb-spark svg{display:block}
+.spark-line{fill:none;stroke:var(--saddle);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.spark-dot{fill:var(--leather);stroke:#fff;stroke-width:1.5}
+
+/* show days */
+.day{padding:6px 0 24px}
+.day-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.day-name{font-family:var(--display);font-weight:400;font-size:1.45rem;line-height:1.15;margin:0}
+.day-meta{margin:4px 0 0;color:var(--ink-2)}
+.day-actions{display:flex;gap:14px;flex:none;padding-top:4px}
+.link{background:none;border:0;padding:6px 0;color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link.danger{color:#A12A20}
+.day-who{display:flex;align-items:center;gap:6px;margin:5px 0 0;font-weight:600;color:var(--saddle)}
+.who-ico{width:17px;height:17px;flex:none}
+.rider-block{padding-top:6px;margin-bottom:10px;border-top:2px solid var(--ink)}
+.rider-block + .rider-block{margin-top:8px}
+.rider-h{font-family:var(--display);font-weight:400;font-size:1.55rem;margin:14px 0 6px}
+.rope{height:7px;border-radius:4px;margin:6px 0 26px;opacity:.9;background:repeating-linear-gradient(120deg,#C9965F 0 5px,#9E6E3A 5px 8px,#DDB383 8px 12px)}
+
+.tbl{width:100%;max-width:760px;border-collapse:collapse}
+.tbl th{text-align:left;font-weight:600;font-size:.88rem;color:var(--ink-2);padding:8px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.tbl th.r,.tbl td.r{text-align:right}
+.ev-cell{display:flex;align-items:center;gap:10px;font-weight:600}
+.ev-ico{width:22px;height:22px;color:var(--saddle);flex:none}
+.tcell{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.tval{font:600 1.2rem/1.1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;line-height:1;padding:4px 6px;border-radius:4px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.place-cell{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.place-cell .none{color:var(--ink-2);font-weight:500}
+.mini{width:17px;height:22px;flex:none}
+.when{font-weight:600}
+.when small{display:block;font-weight:400;color:var(--ink-2);font-size:.9rem}
+.csv{margin-top:8px}
+
+/* events view */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #CDBFAF;background:#fff;border-radius:999px;padding:7px 14px 7px 10px;font-weight:600;font-size:.98rem;cursor:pointer;min-height:42px}
+.chip .ev-ico{width:18px;height:18px}
+.chip .n{font-family:var(--num);opacity:.65}
+.chip[aria-pressed="true"]{background:var(--leather);border-color:var(--leather);color:var(--cream-ink)}
+.chip[aria-pressed="true"] .ev-ico{color:var(--tan)}
+.ev-title{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.05;margin:0 0 8px}
+.ev-sum{font-size:1.08rem;max-width:62ch;margin:0 0 28px}
+.chart-block{margin-bottom:34px}
+.chart-h{font-weight:700;font-size:1.12rem;margin:0}
+.chart-note{margin:2px 0 0;color:var(--ink-2);font-size:.95rem}
+.chart{position:relative;width:100%;margin:10px 0 4px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid{stroke:#EEE7DE;stroke-width:1}
+.chart .ax{font:500 12px var(--num);fill:var(--ink-2)}
+.chart .line{fill:none;stroke:var(--leather);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .pb-line{stroke:var(--blue);stroke-width:1.5;stroke-dasharray:5 4}
+.chart .pb-t{font:600 12px var(--num);fill:var(--ink)}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .pt{stroke-width:2;transition:r .12s}
+.chart .hit:hover + .pt,.chart .hit:focus + .pt{r:7}
+.key{display:flex;gap:18px;flex-wrap:wrap;color:var(--ink-2);font-size:.9rem}
+.key span{display:inline-flex;align-items:center;gap:6px}
+
+/* tooltip */
+.tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--leather-deep);color:var(--cream-ink);padding:8px 11px;border-radius:6px;font-size:.88rem;line-height:1.35;box-shadow:0 8px 20px rgba(38,21,12,.28);max-width:250px;z-index:60;opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+.tip strong{font:700 1.05rem var(--num)}
+
+/* ---------- sheet / dialogs ---------- */
+.backdrop{position:fixed;inset:0;z-index:40;background:rgba(38,21,12,.5);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.backdrop{align-items:center;padding:24px}}
+.sheet{background:#fff;width:100%;max-width:680px;max-height:94vh;max-height:94dvh;display:flex;flex-direction:column;border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(38,21,12,.3)}
+@media (min-width:700px){.sheet{border-radius:12px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 12px;border-bottom:1px solid var(--rule)}
+.sheet-head h2{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0}
+.x{background:none;border:0;font-size:1.8rem;line-height:1;width:44px;height:44px;cursor:pointer;color:var(--ink-2);border-radius:6px}
+.sheet-body{padding:18px 20px;overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet-foot{display:flex;justify-content:flex-end;gap:12px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+label{display:block;font-weight:600;font-size:.92rem}
+label .hint{font-weight:400;color:var(--ink-2)}
+input,select{display:block;width:100%;margin-top:5px;font-weight:500;font-size:1rem;padding:10px 12px;min-height:46px;border:1.5px solid #CDBFAF;border-radius:6px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,78,156,.22)}
+input[aria-invalid="true"]{border-color:#B3261E}
+.f-err{color:#B3261E;font-size:.88rem;font-weight:600;margin:4px 0 0}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.grid-eq{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.runs-h.first{margin-top:0}
+.st-row{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:end;padding:10px 0 12px;border-bottom:1px solid var(--rule)}
+.st-row[data-kind="rider"]{grid-template-columns:1fr 1fr auto}
+.st-row .run-err{grid-column:1/-1;margin:0}
+.st-del{padding-bottom:12px}
+@media (max-width:519px){.st-row[data-kind="rider"]{grid-template-columns:1fr 1fr}.st-row[data-kind="rider"] .st-del{grid-column:1/-1;justify-self:end;padding:0}}
+#rider-rows,#horse-rows{margin-bottom:12px}
+.other-loc{margin-top:14px}
+.other-loc[hidden]{display:none}
+@media (min-width:520px){.grid2{grid-template-columns:180px minmax(0,1fr)}}
+.runs-h{font-weight:700;font-size:1.1rem;margin:26px 0 4px}
+.runs-note{margin:0 0 12px;color:var(--ink-2);font-size:.92rem}
+.run{border:1.5px solid var(--rule);border-radius:10px;padding:12px 14px 6px;margin:0 0 12px;background:#FDFBF8}
+.run legend{font-weight:700;padding:0 6px}
+.run legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:1.05rem;color:var(--ink)}
+.run legend .ev-ico{width:20px;height:20px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.pick-chip{min-height:42px;font-size:.95rem}
+.run-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.f-event{grid-column:1/-1}
+@media (min-width:600px){.run-grid{grid-template-columns:1.6fr 1fr 1.3fr .8fr}.f-event{grid-column:1/-1}}
+.run:not([data-status="penalty"]) .f-pen{display:none}
+.run-err{color:#B3261E;font-size:.88rem;font-weight:600;margin:8px 0 0}
+.run-foot{display:flex;justify-content:flex-end}
+.btn-quiet{background:#fff;border:1.5px solid #CDBFAF;border-radius:6px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn-add-run{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px dashed var(--tan);color:var(--leather);border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px;width:100%;justify-content:center}
+.btn-danger{background:#A12A20;color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.form-err{background:#FCE9E7;color:#8E1F17;border-radius:6px;padding:10px 12px;font-weight:600;margin:0 0 12px}
+.dialog{background:#fff;border-radius:12px;max-width:440px;width:calc(100% - 32px);margin:0 auto 24px;padding:22px 22px 18px;box-shadow:0 10px 40px rgba(38,21,12,.3)}
+@media (min-width:700px){.dialog{margin:0 auto}}
+.dialog h2{font-family:var(--display);font-weight:400;font-size:1.35rem;margin:0 0 8px;line-height:1.2}
+.dialog p{margin:0 0 18px;color:var(--ink-2)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--leather-deep);color:var(--cream-ink);padding:11px 16px;border-radius:8px;font-weight:600;z-index:70;opacity:0;transition:opacity .18s,transform .18s;max-width:calc(100% - 32px);box-shadow:0 8px 22px rgba(38,21,12,.3)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (min-width:640px){.toast{bottom:28px}}
+.sync{pointer-events:none;position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:15;background:var(--wash);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font-size:.85rem;color:var(--ink-2)}
+
+@media (max-width:420px){
+  .wrap{padding:0 16px}
+  .day-head{flex-direction:column;gap:4px}
+  .day-actions{padding-top:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ==========================================================================
+   SETTINGS — the only part you need to edit (see SETUP.md)
+   Riders and horses are added inside the app (Riders & horses), not here.
+   ========================================================================== */
+const APP_CONFIG = {
+  appTitle: "Saddle Stats",   // The app's name: top of every page, sign-in screen, browser tab and home-screen icon.
+  seasonStartMonth: 8,    // Seasons run August through July: the 2026–2027 season is Aug 1, 2026 – Jul 31, 2027.
+  // The events in the app, in the order they're listed. Add, remove or rename any time.
+  events: ["Barrels","Birangle","Figure 8 Flags","Figure 8 Stakes","Hurry Scurry","Keyhole","Poles 1",
+           "Poles 2","Quadrangle","Speed Ball","Speed Barrels","Single Stake Race","Big T"],
+  // Arenas in the Location list, grouped by California Gymkhana Association district
+  // (from calgymkhana.com/district-shows, December 2026). One-off locations typed into the app are remembered too.
+  locations: [
+    { district:"District 1",  area:"San Jose / Gilroy / San Juan Bautista / Hollister", venues:["Thorson's Arena, San Martin"] },
+    { district:"District 2",  area:"Chowchilla",                       venues:["Valley View Ranch, Chowchilla"] },
+    { district:"District 3",  area:"Lincoln",                          venues:["Triple Crown Equestrian Center, Lincoln"] },
+    { district:"District 4",  area:"Solano County",                    venues:["Circle D Arena, Vacaville"] },
+    { district:"District 5",  area:"Lakeside",                         venues:["Pillsbury Ranch, Lakeside","Lakeside Equestrian Center, Lakeside"] },
+    { district:"District 14", area:"Paloma Creek / Atascadero",        venues:["Paloma Creek Riding Club, Atascadero"] },
+    { district:"District 18", area:"Bakersfield",                      venues:["McCaslin's Arena, Bakersfield"] },
+    { district:"District 19", area:"Tehachapi",                        venues:["Yellow Rose Ranch, Tehachapi"] },
+    { district:"District 20", area:"Norco",                            venues:["Ingalls Park, Norco"] },
+    { district:"District 27", area:"Ione",                             venues:["Ed Hughes Memorial Arena, Ione"] },
+    { district:"District 33", area:"San Marcos / San Diego County",    venues:["California Ranch Company (CRC Ranch), Temecula","KFR Ranch, Warner Springs"] },
+    { district:"District 40", area:"Santa Maria",                      venues:["Elks Event Center, Santa Maria"] },
+    { district:"District 45", area:"Sonoma / Marin",                   venues:["Jones Ridge Arena, Santa Rosa","Sebastopol Wranglers Arena, Sebastopol","Triple Crown Equestrian Center, Lincoln","Sonoma County Fairgrounds - Chris Beck Arena, Santa Rosa"] },
+    { district:"District 49", area:"Lincoln",                          venues:["Triple Crown Equestrian Center, Lincoln"] },
+    { district:"District 50", area:"Shasta / Lassen / Tehama County",  venues:["SCR Arena, Redding"] }
+  ],
+  firebase: {             // Paste these four values from Firebase (SETUP.md, step 7).
+    apiKey: "AIzaSyDtFxC-ZhMOp2alXNyXPo8tSdRrVqzfR1A",
+    authDomain: "saddle-stats.firebaseapp.com",
+    projectId: "saddle-stats",
+    appId: "1:388120558203:web:20c64ef49efabaca4440de"
+  }
+};
+/* ========================================================================== */
+
+const FIREBASE_VERSION = "12.11.0";
+const DEMO = !APP_CONFIG.firebase.apiKey;
+const SEASON_START = Math.min(12, Math.max(1, Math.round(APP_CONFIG.seasonStartMonth || 8)));
+const RIDER_KEY = "gymkhana-tracker-rider";
+document.title = APP_CONFIG.appTitle;
+
+const RESULT_LABELS = { clean:"Clean run", penalty:"Penalty added", nt:"No time (NT)", dq:"Disqualified (DQ)", scratch:"Scratched" };
+// US show-ribbon colors by placing
+const RIBBONS = {
+  1:{fill:"#1F4E9C",ink:"#FFFFFF"}, 2:{fill:"#C1272D",ink:"#FFFFFF"}, 3:{fill:"#F2C12E",ink:"#2B1A12"},
+  4:{fill:"#F7F4EE",ink:"#2B1A12",edge:"#B9A58E"}, 5:{fill:"#EE8FB4",ink:"#2B1A12"}, 6:{fill:"#2E8B4E",ink:"#FFFFFF"},
+  7:{fill:"#6A3FA0",ink:"#FFFFFF"}, 8:{fill:"#7B4B2A",ink:"#FFFFFF"}, 9:{fill:"#8E8E8E",ink:"#FFFFFF"},
+  10:{fill:"#86BCE8",ink:"#2B1A12"}
+};
+
+const state = {
+  status:"loading", error:"", user:null, role:null, memberRider:"",
+  shows:[], riders:[], horses:[], pending:false,
+  view:"overview", season:null, from:"", to:"", rider:null, horse:"all", event:null,
+  animateWall:true, demoRole:"editor"
+};
+let store = null;
+let chartGroups = [];     // run lists drawn on the Events tab (one per rider in the "Both" view)
+let showWho = false;      // label rider and horse when more than one is in view
+
+/* ---------- helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
+function ordinal(n){ const s=["th","st","nd","rd"], v=n%100; return n + (s[(v-20)%10] || s[v] || s[0]); }
+function fmtSec(t){ let s = t.toFixed(3); if (s.endsWith("0")) s = s.slice(0,-1); return s; }
+const fmtPen = p => Number.isInteger(p) ? String(p) : fmtSec(p);
+function fmtTime(t){
+  if (t == null || !isFinite(t)) return "–";
+  if (t >= 60){ const m = Math.floor(t/60), s = t - 60*m; return m + ":" + (s < 10 ? "0" : "") + fmtSec(s); }
+  return fmtSec(t);
+}
+function parseISO(iso){ const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d); }
+const fmtLong = iso => parseISO(iso).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+const fmtMed  = iso => parseISO(iso).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const fmtShort = (iso, withYear) => withYear
+  ? parseISO(iso).toLocaleDateString("en-US",{month:"numeric",day:"numeric",year:"2-digit"})
+  : parseISO(iso).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+function todayISO(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function num(v){ v = String(v ?? "").trim().replace(",", "."); if (!v) return null; const n = Number(v); return isFinite(n) ? n : NaN; }
+const eventKey = name => String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+const EVENT_LIST = new Map(APP_CONFIG.events.map((e,i) => [eventKey(e), {name:e.trim(), i}]));
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1),16); let r=n>>16, g=(n>>8)&255, b=n&255;
+  const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  r=Math.round(r+(t-r)*p); g=Math.round(g+(t-g)*p); b=Math.round(b+(t-b)*p);
+  return "#" + ((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
+}
+function getPref(){ try { return localStorage.getItem(RIDER_KEY) || ""; } catch(e){ return ""; } }
+function setPref(v){ try { localStorage.setItem(RIDER_KEY, v); } catch(e){} }
+
+/* ---------- riders & horses ---------- */
+const riderById = id => state.riders.find(r => r.id === id);
+const horseById = id => state.horses.find(h => h.id === id);
+const riderName = id => riderById(id)?.name || "Unknown rider";
+const horseName = id => horseById(id)?.name || "Unknown horse";
+const riderOrder = id => { const i = state.riders.findIndex(r => r.id === id); return i < 0 ? 999 : i; };
+function sortStable(){
+  state.riders.sort((a,b) => a.order - b.order || a.name.localeCompare(b.name));
+  state.horses.sort((a,b) => a.name.localeCompare(b.name));
+}
+const normalizeRider = r => ({id:r.id, name:String(r.name || "").trim(), horseId:String(r.horseId || ""), order:Number(r.order) || 0});
+const normalizeHorse = h => ({id:h.id, name:String(h.name || "").trim()});
+// Whose results are on screen: the last choice on this device, else the person's own rider, else the first rider.
+function ensureRider(){
+  const ids = state.riders.map(r => r.id);
+  if (!ids.length){ state.rider = null; return; }
+  if (state.rider === "all" && ids.length > 1) return;
+  if (ids.includes(state.rider)) return;
+  const saved = getPref();
+  if (saved === "all" && ids.length > 1){ state.rider = "all"; return; }
+  if (ids.includes(saved)){ state.rider = saved; return; }
+  const mine = state.memberRider && state.riders.find(r => r.name.toLowerCase() === state.memberRider.toLowerCase());
+  state.rider = mine ? mine.id : ids[0];
+}
+function ensureHorse(){
+  if (state.horse === "all") return;
+  if (state.rider === "all" || !horsesInScope().includes(state.horse)) state.horse = "all";
+}
+
+/* ---------- shows, seasons and filters ---------- */
+function finalTime(r){
+  if ((r.status === "clean" || r.status === "penalty") && typeof r.time === "number" && isFinite(r.time))
+    return Math.round((r.time + (r.status === "penalty" ? (r.penalty || 0) : 0)) * 1000) / 1000;
+  return null;
+}
+function normalizeShow(s){
+  return {
+    id: s.id, name: String(s.name || "Untitled show"),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(s.date || "") ? s.date : "1970-01-01",
+    location: String(s.location || ""), district: String(s.district || ""),
+    riderId: String(s.riderId || ""), horseId: String(s.horseId || ""),
+    runs: Array.isArray(s.runs) ? s.runs.map(r => ({
+      event: String(r.event || ""),
+      time: typeof r.time === "number" && isFinite(r.time) ? r.time : null,
+      status: RESULT_LABELS[r.status] ? r.status : "clean",
+      penalty: typeof r.penalty === "number" && isFinite(r.penalty) ? r.penalty : 0,
+      place: Number.isInteger(r.place) ? r.place : null
+    })) : []
+  };
+}
+// A season is named by the year it starts in: "2026" = the 2026–2027 season.
+function seasonOf(iso){ const y = +iso.slice(0,4), m = +iso.slice(5,7); return String(m >= SEASON_START ? y : y - 1); }
+const seasonLabel = y => SEASON_START === 1 ? `${y}` : `${y}–${+y + 1}`;
+const seasonStart = y => `${y}-${String(SEASON_START).padStart(2,"0")}-01`;
+const isValidISO = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && +v.slice(0,4) >= 1990 && +v.slice(0,4) <= 2100;
+function seasons(){
+  const set = new Set(state.shows.map(s => seasonOf(s.date)));
+  set.add(seasonOf(todayISO()));
+  return [...set].sort().reverse();
+}
+function initSeason(){
+  if (state.season) return;
+  const have = new Set(state.shows.map(s => seasonOf(s.date))), cur = seasonOf(todayISO());
+  state.season = have.has(cur) ? cur : ([...have].sort().reverse()[0] || cur);
+}
+function inView(iso){
+  if (state.season === "all") return true;
+  if (state.season === "custom") return (!state.from || iso >= state.from) && (!state.to || iso <= state.to);
+  return seasonOf(iso) === state.season;
+}
+function scopedShows({ignoreHorse = false} = {}){
+  return state.shows
+    .filter(s => inView(s.date))
+    .filter(s => !state.rider || state.rider === "all" || s.riderId === state.rider)
+    .filter(s => ignoreHorse || state.horse === "all" || s.horseId === state.horse)
+    .sort((a,b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name) || riderOrder(a.riderId) - riderOrder(b.riderId));
+}
+const visibleShows = () => scopedShows();
+function horsesInScope(){ return [...new Set(scopedShows({ignoreHorse:true}).map(s => s.horseId))].filter(Boolean); }
+function flatRuns(shows){
+  const out = [];
+  for (const s of shows) s.runs.forEach((r,i) => out.push({...r, final: finalTime(r), showId:s.id, showName:s.name, date:s.date,
+    location:s.location, riderId:s.riderId, horseId:s.horseId, who:`${riderName(s.riderId)} on ${horseName(s.horseId)}`, order:i}));
+  return out;
+}
+function eventGroups(runs){
+  const m = new Map();
+  const sorted = [...runs].sort((a,b) => a.date.localeCompare(b.date) || a.order - b.order);
+  for (const r of sorted){
+    const k = eventKey(r.event); if (!k) continue;
+    if (!m.has(k)) m.set(k, {key:k, name:r.event.trim(), runs:[]});
+    const g = m.get(k); g.runs.push(r); g.name = EVENT_LIST.get(k)?.name || r.event.trim();
+  }
+  const pos = g => EVENT_LIST.has(g.key) ? EVENT_LIST.get(g.key).i : 999;
+  return [...m.values()].sort((a,b) => pos(a) - pos(b) || a.name.localeCompare(b.name));
+}
+function bestRun(runs){ let b = null; for (const r of runs) if (r.final != null && (!b || r.final < b.final)) b = r; return b; }
+function spansYears(runs){
+  if (!runs.length) return false;
+  const ds = runs.map(r => parseISO(r.date).getTime());
+  return Math.max(...ds) - Math.min(...ds) > 300 * 864e5;
+}
+// The line under the app name: whose results are on screen.
+function titleText(){
+  if (!state.riders.length) return "";
+  if (state.rider === "all") return state.riders.length <= 3 ? state.riders.map(r => r.name).join(" & ") : "Everyone";
+  const r = riderById(state.rider);
+  if (state.horse !== "all") return `${r.name} & ${horseName(state.horse)}`;
+  const hs = horsesInScope();
+  if (hs.length === 1) return `${r.name} & ${horseName(hs[0])}`;
+  if (!hs.length && horseById(r.horseId)) return `${r.name} & ${horseName(r.horseId)}`;
+  return r.name;
+}
+
+/* ---------- artwork ---------- */
+function pleats(cx, cy, R, r, n){
+  const pts = [];
+  for (let i = 0; i < n*2; i++){ const a = Math.PI*i/n - Math.PI/2, rad = i%2 ? r : R; pts.push((cx+rad*Math.cos(a)).toFixed(2)+","+(cy+rad*Math.sin(a)).toFixed(2)); }
+  return pts.join(" ");
+}
+function rosette(place, {text=true, cls="rosette"} = {}){
+  const rb = RIBBONS[place] || {fill:"#9A8F86", ink:"#fff"};
+  const base = rb.fill, dark = shade(base,-.24), light = shade(base,.24), edge = rb.edge || dark;
+  const cx = 50, cy = 46, white = !!rb.edge;
+  const tail = rot => `<path transform="rotate(${rot} ${cx} ${cy})" d="M${cx-10} ${cy} H${cx+10} V${cy+76} L${cx} ${cy+66} L${cx-10} ${cy+76} Z" fill="${white ? "#EEE7DC" : dark}"${white ? ` stroke="${edge}" stroke-width="1.2"` : ""}/>`;
+  const label = ordinal(place), fs = label.length > 3 ? 11.5 : 14;
+  return `<svg class="${cls}" viewBox="0 0 100 128" aria-hidden="true" focusable="false">${tail(17)}${tail(-17)}`
+    + `<polygon points="${pleats(cx,cy,46,39,30)}" fill="${base}" stroke="${edge}" stroke-width="1"/>`
+    + `<polygon points="${pleats(cx,cy,35,30,22)}" fill="${light}" stroke="${edge}" stroke-width=".8"/>`
+    + `<circle cx="${cx}" cy="${cy}" r="23" fill="${base}" stroke="${edge}" stroke-width="1.6"/>`
+    + `<circle cx="${cx}" cy="${cy}" r="19.5" fill="none" stroke="${rb.ink}" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="1.6 1.6"/>`
+    + (text ? `<text x="${cx}" y="${cy + fs*0.36}" text-anchor="middle" class="ros-t" font-size="${fs}" fill="${rb.ink}">${label}</text>` : "")
+    + `</svg>`;
+}
+const ICONS = {
+  barrel:'<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M6 8.5h12M6 15.5h12"/>',
+  poles:'<path d="M6 4v15M12 4v15M18 4v15M3 20h18"/>',
+  flag:'<path d="M6 21V3.5"/><path d="M6 4h11l-3 4 3 4H6"/>',
+  keyhole:'<circle cx="12" cy="8.5" r="4.5"/><path d="M10.2 12.6 8.5 20.5h7l-1.7-7.9"/>',
+  stake:'<path d="M12 3v15"/><path d="M8 20.5h8"/><circle cx="12" cy="3.5" r="1"/>',
+  fig8:'<circle cx="12" cy="7" r="4"/><circle cx="12" cy="17" r="4"/>',
+  birangle:'<rect x="3.5" y="7" width="7" height="11" rx="2.2"/><rect x="13.5" y="7" width="7" height="11" rx="2.2"/><path d="M3.5 11h7M13.5 11h7"/>',
+  quad:'<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/>',
+  ball:'<circle cx="12" cy="12" r="8"/><path d="M4.6 9.5c4.8 1.8 10 1.8 14.8 0M4.6 14.5c4.8-1.8 10-1.8 14.8 0"/>',
+  bigt:'<path d="M4 5h16M12 5v15"/><path d="M9 20h6"/>',
+  hurry:'<path d="M3 17 7.5 7l4.5 10 4.5-10L21 17"/>',
+  downback:'<path d="M8 20V4M5 7l3-3 3 3M16 4v16M13 17l3 3 3-3"/>',
+  shoe:'<path d="M7.5 20.5C5 17.5 4 14 4 11a8 8 0 0 1 16 0c0 3-1 6.5-3.5 9.5"/><path d="M6 20.5h3M15 20.5h3"/><path d="M7 11h.01M17 11h.01M8.5 6.5h.01M15.5 6.5h.01"/>'
+};
+function eventIcon(name, cls="ev-ico"){
+  const n = String(name).toLowerCase();
+  const k = /ball/.test(n) ? "ball" : /birangle/.test(n) ? "birangle" : /quadrangle/.test(n) ? "quad" : /barrel/.test(n) ? "barrel"
+    : /flag/.test(n) ? "flag" : /stake/.test(n) ? "stake" : /pole/.test(n) ? "poles" : /keyhole/.test(n) ? "keyhole"
+    : /big\s*t\b/.test(n) ? "bigt" : /hurry|scurry/.test(n) ? "hurry" : /figure|fig\s?8|eight/.test(n) ? "fig8"
+    : /down/.test(n) ? "downback" : "shoe";
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+}
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const PLUS18 = PLUS.replace("<svg", '<svg width="18" height="18"');
+const GOOGLE_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.5 5.8c4.4-4 6.8-10 6.8-17.2z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+/* ---------- charts ---------- */
+function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+function xLabelIdx(n, pw){
+  const maxL = Math.max(2, Math.floor(pw/74)), stride = Math.ceil(n/maxL), idx = [];
+  for (let i = 0; i < n; i += stride) idx.push(i);
+  if (n > 1 && idx[idx.length-1] !== n-1 && (n-1-idx[idx.length-1]) >= stride*0.6) idx.push(n-1);
+  return idx;
+}
+function tipFor(r, timeFirst){
+  const time = r.final != null ? `<strong>${esc(fmtTime(r.status === "penalty" ? r.time : r.final))}</strong> sec` : `<strong>${r.status === "dq" ? "DQ" : r.status === "scratch" ? "Scratched" : "No time"}</strong>`;
+  const place = r.place ? `${ordinal(r.place)} place` : "No placing";
+  const pen = r.status === "penalty" ? `<br>+${esc(fmtPen(r.penalty))} penalty, official ${esc(fmtTime(r.final))}` : "";
+  const who = showWho ? `<br>${esc(r.who)}` : "";
+  return esc(`${timeFirst ? time + ", " + place : place + ", " + time}${pen}${who}<br>${esc(r.showName)}<br>${esc(fmtMed(r.date))}`);
+}
+// Charts plot the clock time (how fast the run was). Penalty runs show as hollow dots at their clock time.
+const clockTime = r => (r.status === "clean" || r.status === "penalty") && typeof r.time === "number" && isFinite(r.time) ? r.time : null;
+function timeChartSVG(runs, W){
+  const pts = runs.filter(r => clockTime(r) != null);
+  if (!pts.length) return null;
+  const H = W < 480 ? 230 : 270, m = {t:22, r:18, b:32, l:50};
+  const best = bestRun(pts);
+  const vals = pts.map(clockTime).concat(best.final);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 0.4){ const mid = (hi+lo)/2; lo = mid - 0.2; hi = mid + 0.2; }
+  const step = niceStep((hi-lo)/4); lo = Math.floor(lo/step)*step; hi = Math.ceil(hi/step)*step;
+  const dec = step < 0.1 ? 2 : step < 1 ? (Number.isInteger(step*10) ? 1 : 2) : 0;
+  const pw = W-m.l-m.r, ph = H-m.t-m.b, n = pts.length;
+  const y = v => m.t + (v-lo)/(hi-lo)*ph;          // faster (lower) times sit higher
+  const x = i => n === 1 ? m.l + pw/2 : m.l + 14 + i*(pw-28)/(n-1);
+  const withYear = spansYears(pts);
+  let g = "";
+  for (let v = lo; v <= hi + 1e-9; v += step){
+    const yy = y(v).toFixed(1);
+    g += `<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}"/><text class="ax" x="${m.l-8}" y="${(+yy+4).toFixed(1)}" text-anchor="end">${v.toFixed(dec)}</text>`;
+  }
+  for (const i of xLabelIdx(n, pw)) g += `<text class="ax" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(fmtShort(pts[i].date, withYear))}</text>`;
+  const by = y(best.final).toFixed(1);
+  g += `<line class="pb-line" x1="${m.l}" x2="${W-m.r}" y1="${by}" y2="${by}"/>`;
+  g += `<text class="pb-t" x="${m.l+4}" y="${(+by-7).toFixed(1)}">Best ${esc(fmtTime(best.final))}</text>`;
+  if (n > 1) g += `<polyline class="line" points="${pts.map((p,i) => x(i).toFixed(1)+","+y(clockTime(p)).toFixed(1)).join(" ")}"/>`;
+  pts.forEach((p,i) => {
+    const cx = x(i).toFixed(1), cy = y(clockTime(p)).toFixed(1), isBest = p === best && p.status === "clean";
+    const style = isBest ? `fill="#1F4E9C" stroke="#fff"` : p.status === "penalty" ? `fill="#fff" stroke="#3B2317"` : `fill="#3B2317" stroke="#fff"`;
+    g += `<circle class="hit" cx="${cx}" cy="${cy}" r="16" data-tip="${tipFor(p, true)}"/><circle class="pt" cx="${cx}" cy="${cy}" r="5.5" ${style} pointer-events="none"/>`;
+  });
+  const label = `Run times over ${plural(n,"timed run")}. Best ${fmtTime(best.final)} seconds.`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">${g}</svg>`;
+}
+function placeChartSVG(runs, W){
+  if (!runs.length) return null;
+  const placed = runs.filter(r => r.place);
+  const maxP = Math.min(12, Math.max(6, ...placed.map(r => r.place)));
+  const hasNone = runs.some(r => !r.place || r.place > 12);
+  const rowH = 24, m = {t:10, r:18, b:32, l:62};
+  const H = m.t + maxP*rowH + (hasNone ? rowH + 8 : 0) + m.b;
+  const pw = W-m.l-m.r, n = runs.length;
+  const x = i => n === 1 ? m.l + pw/2 : m.l + 14 + i*(pw-28)/(n-1);
+  const yP = p => m.t + (p-1)*rowH + rowH/2, yNone = m.t + maxP*rowH + 8 + rowH/2;
+  const withYear = spansYears(runs);
+  let g = "";
+  for (let p = 1; p <= maxP; p++){
+    const yy = yP(p).toFixed(1);
+    g += `<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}"/><text class="ax" x="${m.l-10}" y="${(+yy+4).toFixed(1)}" text-anchor="end">${ordinal(p)}</text>`;
+  }
+  if (hasNone) g += `<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${yNone}" y2="${yNone}" stroke-dasharray="2 4"/><text class="ax" x="${m.l-10}" y="${yNone+4}" text-anchor="end">No place</text>`;
+  for (const i of xLabelIdx(n, pw)) g += `<text class="ax" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(fmtShort(runs[i].date, withYear))}</text>`;
+  runs.forEach((r,i) => {
+    const cx = x(i).toFixed(1);
+    if (r.place && r.place <= 12){
+      const rb = RIBBONS[r.place] || {fill:"#9A8F86"};
+      const cy = yP(r.place).toFixed(1), stroke = rb.edge ? "#6A584B" : "#fff";
+      g += `<circle class="hit" cx="${cx}" cy="${cy}" r="14" data-tip="${tipFor(r,false)}"/><circle class="pt" cx="${cx}" cy="${cy}" r="7" fill="${rb.fill}" stroke="${stroke}" stroke-width="2" pointer-events="none"/>`;
+    } else {
+      g += `<circle class="hit" cx="${cx}" cy="${yNone}" r="14" data-tip="${tipFor(r,false)}"/><circle class="pt" cx="${cx}" cy="${yNone}" r="5" fill="#fff" stroke="#A3958A" stroke-width="1.6" pointer-events="none"/>`;
+    }
+  });
+  const top3 = placed.filter(r => r.place <= 3).length;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(`Placings over ${plural(n,"run")}: ${top3} top-three finishes.`)}">${g}</svg>`;
+}
+function sparkSVG(runs){
+  const pts = runs.filter(r => clockTime(r) != null);
+  if (pts.length < 2) return "";
+  const W = 96, H = 30, p = 4;
+  let lo = Math.min(...pts.map(clockTime)), hi = Math.max(...pts.map(clockTime));
+  if (hi - lo < 0.01) hi = lo + 1;
+  const x = i => p + i*(W-2*p)/(pts.length-1), y = v => p + (v-lo)/(hi-lo)*(H-2*p);
+  const last = pts.length-1;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline class="spark-line" points="${pts.map((r,i) => x(i).toFixed(1)+","+y(clockTime(r)).toFixed(1)).join(" ")}"/><circle class="spark-dot" cx="${x(last).toFixed(1)}" cy="${y(clockTime(pts[last])).toFixed(1)}" r="3"/></svg>`;
+}
+function drawCharts(){
+  document.querySelectorAll("[data-chart]").forEach(el => {
+    const W = Math.max(280, Math.round(el.clientWidth)), runs = chartGroups[+el.dataset.g || 0] || [];
+    const svg = el.dataset.chart === "time" ? timeChartSVG(runs, W) : placeChartSVG(runs, W);
+    el.innerHTML = svg || `<p class="muted">${el.dataset.chart === "time" ? "No timed runs in this event yet." : "No runs in this event yet."}</p>`;
+  });
+}
+
+/* ---------- views ---------- */
+function timeCell(r){
+  const f = r.final;
+  if (r.status === "nt") return `<div class="tcell"><span class="badge">No time</span></div>`;
+  if (r.status === "dq") return `<div class="tcell"><span class="badge">DQ</span></div>`;
+  if (r.status === "scratch") return `<div class="tcell"><span class="badge">Scratched</span></div>`;
+  return `<div class="tcell"><span class="tval">${esc(fmtTime(f))}</span>${r.status === "penalty" ? `<span class="badge">+${esc(fmtPen(r.penalty))} penalty</span>` : ""}</div>`;
+}
+function placeCell(r){
+  return r.place
+    ? `<div class="place-cell">${rosette(r.place,{text:false, cls:"mini"})}${ordinal(r.place)}</div>`
+    : `<div class="place-cell"><span class="none">No place</span></div>`;
+}
+function dayHTML(s, {actions} = {}){
+  const canEdit = actions && state.role === "editor";
+  const rows = s.runs.map(r => `<tr><td><div class="ev-cell">${eventIcon(r.event)}${esc(r.event)}</div></td><td class="r">${timeCell({...r, final: finalTime(r)})}</td><td>${placeCell(r)}</td></tr>`).join("");
+  const who = showWho ? `<p class="day-who">${eventIcon("", "who-ico")}${esc(riderName(s.riderId))} on ${esc(horseName(s.horseId))}</p>` : "";
+  const another = state.riders.length > 1 ? `<button class="link" data-act="add-same" data-id="${esc(s.id)}">Add another rider</button>` : "";
+  return `<article class="day">
+    <header class="day-head">
+      <div><h3 class="day-name">${esc(s.name)}</h3><p class="day-meta">${esc(fmtLong(s.date))}${s.location ? ` at ${esc(s.location)}${s.district ? ` (${esc(s.district)})` : ""}` : ""}</p>${who}</div>
+      ${canEdit ? `<div class="day-actions"><button class="link" data-act="edit" data-id="${esc(s.id)}">Edit</button>${another}<button class="link danger" data-act="delete" data-id="${esc(s.id)}">Delete</button></div>` : ""}
+    </header>
+    ${s.runs.length ? `<table class="tbl"><thead><tr><th>Event</th><th class="r">Time</th><th>Place</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">No events entered for this day yet.</p>`}
+  </article>`;
+}
+function emptyHTML(){
+  const editor = state.role === "editor";
+  if (!state.riders.length){
+    return `<div class="empty"><h2>${editor ? "Add your riders and horses" : "No riders yet"}</h2>
+      <p class="muted">${editor ? "Start with each rider and the horse they usually ride. You can add, rename or remove them any time." : "Results show up here once a rider is added."}</p>
+      ${editor ? `<button class="btn-primary" data-act="stable">Set up riders and horses</button>` : ""}</div>`;
+  }
+  const custom = state.season === "custom", whose = state.rider && state.rider !== "all" ? ` for ${riderName(state.rider)}` : "";
+  const head = custom ? `No show days${whose} in these dates` : state.season === "all" ? `No show days${whose} yet` : `No show days${whose} in the ${seasonLabel(state.season)} season yet`;
+  const body = custom ? "Try a wider date range, or pick a season instead."
+    : editor ? "Add a show day after the next gymkhana. Each run adds to the ribbon wall and the charts."
+    : "Results show up here as soon as someone adds a show day.";
+  return `<div class="empty"><h2>${esc(head)}</h2>
+    <p class="muted">${body}</p>
+    ${editor && !custom ? `<button class="btn-primary" data-act="add">Add show day</button>` : ""}</div>`;
+}
+function pbListHTML(runs){
+  const multiHorse = new Set(runs.map(r => r.horseId)).size > 1;
+  return `<ul class="pb">` + eventGroups(runs).map(g => {
+    const b = bestRun(g.runs);
+    const where = b ? `Best at ${esc(b.showName)}, ${esc(fmtShort(b.date, state.season === "all" || state.season === "custom"))}${multiHorse ? `, on ${esc(horseName(b.horseId))}` : ""}. ${plural(g.runs.length,"run")}.`
+      : `${plural(g.runs.length,"run")}, none timed yet.`;
+    return `<li><button class="pb-row" data-event="${esc(g.key)}" aria-label="${esc(g.name)}: open event details">
+      ${eventIcon(g.name)}<span class="pb-name">${esc(g.name)}</span>
+      <span class="pb-time">${b ? esc(fmtTime(b.final)) + "<small>s</small>" : "–"}</span>
+      <span class="pb-where">${where}</span><span class="pb-spark">${sparkSVG(g.runs)}</span></button></li>`;
+  }).join("") + `</ul>`;
+}
+function overviewHTML(){
+  const shows = visibleShows();
+  if (!shows.length) return emptyHTML();
+  const runs = flatRuns(shows);
+  const note = "Fastest official time in each event. The small line traces each run's clock time, with faster runs higher.";
+  let pbs;
+  if (state.rider === "all"){
+    pbs = `<p class="sec-note">${note}</p>` + state.riders.map(r => {
+      const rr = runs.filter(x => x.riderId === r.id);
+      return rr.length ? `<section class="sec"><h2 class="sec-h">${esc(r.name)}'s personal bests</h2>${pbListHTML(rr)}</section>` : "";
+    }).join("");
+  } else pbs = `<section class="sec"><h2 class="sec-h">Personal bests</h2><p class="sec-note">${note}</p>${pbListHTML(runs)}</section>`;
+  const latest = shows.filter(s => s.date === shows[0].date);
+  return pbs + `<section class="sec"><h2 class="sec-h">Latest show day</h2>${latest.map(s => dayHTML(s, {actions:true})).join("")}</section>`;
+}
+function eventSummary(runs){
+  const timed = runs.filter(r => r.final != null), b = bestRun(runs);
+  const multiHorse = new Set(runs.map(r => r.horseId)).size > 1;
+  const avg = timed.length ? timed.reduce((a,r) => a + r.final, 0)/timed.length : null;
+  const placed = runs.filter(r => r.place).length, pens = runs.filter(r => r.status === "penalty").length;
+  const nts = runs.filter(r => r.status === "nt" || r.status === "dq").length;
+  let sum = b ? `Best time <strong>${esc(fmtTime(b.final))}</strong>${multiHorse ? ` on ${esc(horseName(b.horseId))}` : ""} at ${esc(b.showName)} on ${esc(fmtMed(b.date))}. Average ${esc(fmtTime(Math.round(avg*1000)/1000))} across ${plural(timed.length,"timed run")}. ` : `No timed runs yet. `;
+  sum += `Placed in ${placed} of ${plural(runs.length,"run")}.`;
+  if (pens || nts) sum += ` ${[pens ? plural(pens,"run") + " with penalties" : "", nts ? plural(nts,"no-time or DQ","no-times or DQs") : ""].filter(Boolean).join(", ")}.`;
+  return sum;
+}
+function chartsHTML(i, notes){
+  return `<section class="chart-block"><h3 class="chart-h">Run times</h3>${notes ? `<p class="chart-note">Clock time for each run, with faster runs higher. Tap a dot for the details.</p>` : ""}
+      <div class="chart" data-chart="time" data-g="${i}"></div>
+      <div class="key"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#3B2317"/></svg>Clean run</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#3B2317" stroke-width="2"/></svg>Penalty run, before penalty seconds</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#1F4E9C"/></svg>Personal best</span></div></section>
+    <section class="chart-block"><h3 class="chart-h">Placings</h3>${notes ? `<p class="chart-note">Each dot is one run, in its ribbon color. First place is at the top.</p>` : ""}
+      <div class="chart" data-chart="place" data-g="${i}"></div></section>`;
+}
+function eventsHTML(){
+  const shows = visibleShows();
+  if (!shows.length) return emptyHTML();
+  const groups = eventGroups(flatRuns(shows));
+  if (!groups.length) return emptyHTML();
+  if (!groups.some(g => g.key === state.event)) state.event = groups[0].key;
+  const g = groups.find(x => x.key === state.event);
+  const chips = groups.map(x => `<button class="chip" data-event="${esc(x.key)}" aria-pressed="${x.key === g.key}">${eventIcon(x.name)}${esc(x.name)} <span class="n">${x.runs.length}</span></button>`).join("");
+  let blocks;
+  if (state.rider === "all"){
+    const per = state.riders.map(r => ({r, runs: g.runs.filter(x => x.riderId === r.id)})).filter(x => x.runs.length);
+    chartGroups = per.map(x => x.runs);
+    blocks = per.map((x,i) => `<section class="rider-block"><h3 class="rider-h">${esc(x.r.name)}</h3><p class="ev-sum">${eventSummary(x.runs)}</p>${chartsHTML(i, i === 0)}</section>`).join("");
+  } else {
+    chartGroups = [g.runs];
+    blocks = `<p class="ev-sum">${eventSummary(g.runs)}</p>${chartsHTML(0, true)}`;
+  }
+  const tableRows = [...g.runs].reverse().map(r => `<tr><td><div class="when">${esc(r.showName)}<small>${esc(fmtMed(r.date))}${showWho ? `, ${esc(r.who)}` : ""}</small></div></td><td class="r">${timeCell(r)}</td><td>${placeCell(r)}</td></tr>`).join("");
+  return `<div class="chips" role="group" aria-label="Choose an event">${chips}</div>
+    <h2 class="ev-title">${esc(g.name)}</h2>
+    ${blocks}
+    <section class="sec"><h3 class="chart-h" style="margin-bottom:8px">Every ${esc(g.name)} run</h3>
+      <table class="tbl"><thead><tr><th>Show</th><th class="r">Time</th><th>Place</th></tr></thead><tbody>${tableRows}</tbody></table></section>`;
+}
+function showsHTML(){
+  const shows = visibleShows();
+  if (!shows.length) return emptyHTML();
+  return shows.map(s => dayHTML(s, {actions:true})).join(`<div class="rope" aria-hidden="true"></div>`)
+    + `<div class="rope" aria-hidden="true"></div><p class="csv"><button class="link" data-act="csv">Download all results as a spreadsheet (CSV)</button></p>`;
+}
+function bandHTML(){
+  const shows = visibleShows(), runs = flatRuns(shows);
+  const counts = {}; let maxP = 6;
+  for (const r of runs) if (r.place >= 1 && r.place <= 10){ counts[r.place] = (counts[r.place] || 0) + 1; maxP = Math.max(maxP, r.place); }
+  const items = [];
+  for (let p = 1; p <= maxP; p++){
+    const c = counts[p] || 0; if (p > 6 && !c) continue;
+    items.push(`<div class="ribbon${c ? "" : " none"}" role="listitem" style="--i:${items.length}" aria-label="${plural(c, ordinal(p) + " place ribbon")}">${rosette(p)}<span class="count" aria-hidden="true">${c}</span><span class="lbl" aria-hidden="true">${ordinal(p)}</span></div>`);
+  }
+  const opts = seasons().map(y => `<option value="${y}"${state.season === y ? " selected" : ""}>${seasonLabel(y)} season</option>`).join("")
+    + `<option value="all"${state.season === "all" ? " selected" : ""}>All seasons</option>`
+    + `<option value="custom"${state.season === "custom" ? " selected" : ""}>Choose dates…</option>`;
+  const range = state.season === "custom" ? `<div class="range"><label>From<input type="date" id="range-from" value="${esc(state.from)}"></label><label>To<input type="date" id="range-to" value="${esc(state.to)}"></label></div>` : "";
+  const riderSwitch = state.riders.length > 1 ? `<div class="rider-switch" role="group" aria-label="Whose results">`
+    + state.riders.map(r => `<button class="rider-btn" data-act="rider" data-id="${esc(r.id)}" aria-pressed="${state.rider === r.id}">${esc(r.name)}</button>`).join("")
+    + `<button class="rider-btn" data-act="rider" data-id="all" aria-pressed="${state.rider === "all"}">${state.riders.length === 2 ? "Both" : "Everyone"}</button></div>` : "";
+  const hs = state.rider === "all" ? [] : horsesInScope();
+  const horseSwitch = hs.length > 1 ? `<div class="horse-switch" role="group" aria-label="Horse">`
+    + `<button class="horse-btn" data-act="horse" data-id="all" aria-pressed="${state.horse === "all"}">All horses</button>`
+    + hs.sort((a,b) => horseName(a).localeCompare(horseName(b))).map(id => `<button class="horse-btn" data-act="horse" data-id="${esc(id)}" aria-pressed="${state.horse === id}">${esc(horseName(id))}</button>`).join("") + `</div>` : "";
+  let summary;
+  if (!shows.length) summary = "The ribbon wall fills in as show days are added.";
+  else {
+    const wins = runs.filter(r => r.place === 1).length, top3 = runs.filter(r => r.place >= 1 && r.place <= 3).length;
+    const ridden = runs.filter(r => r.status !== "scratch"), clean = ridden.filter(r => r.status === "clean").length;
+    summary = `<strong>${plural(runs.length,"run")}</strong> across <strong>${plural(shows.length,"show day")}</strong>, with <strong>${plural(wins,"win")}</strong> and <strong>${plural(top3,"top-three finish","top-three finishes")}</strong>. ${clean} of ${ridden.length} runs were clean.`;
+  }
+  const team = titleText();
+  const stableBtn = state.role === "editor" ? `<button class="link-light" data-act="stable">Riders &amp; horses</button>` : "";
+  const who = !DEMO && state.user
+    ? `<div class="who"><span>${esc(state.user.email)}</span><span class="role">${state.role === "editor" ? "Can edit" : "View only"}</span>${stableBtn}<button class="link-light" data-act="signout">Sign out</button></div>`
+    : stableBtn ? `<div class="who">${stableBtn}</div>` : "";
+  return `<header class="band${state.animateWall ? " swing" : ""}"><div class="wrap">
+    <div class="band-top"><div><h1 class="title">${esc(APP_CONFIG.appTitle)}</h1>${team ? `<p class="team">${esc(team)}</p>` : ""}
+      ${riderSwitch}<p class="sub"><label class="sr-only" for="season">Season</label><select class="season" id="season">${opts}</select></p>${range}${horseSwitch}</div>${who}</div>
+    <div class="wall" role="list" aria-label="Ribbons earned">${items.join("")}</div>
+    <p class="summary">${summary}</p></div></header>`;
+}
+function navHTML(){
+  const tab = (v, label) => `<button class="tab" data-view="${v}"${state.view === v ? ' aria-current="page"' : ""}>${label}</button>`;
+  return `<nav class="tabs" aria-label="Sections"><div class="wrap">${tab("overview","Overview")}${tab("events","Events")}${tab("shows","Show days")}
+    ${state.role === "editor" ? `<button class="btn-primary add-btn" data-act="add">${PLUS}Add show day</button>` : ""}</div></nav>`;
+}
+function demoHTML(){
+  return `<div class="demo"><div class="wrap demo-in"><p>Preview with sample results. Changes stay on this device.</p>
+    <span class="seg" role="group" aria-label="Preview as">Preview as
+      <button data-act="demo-role" data-role="editor" aria-pressed="${state.demoRole === "editor"}">Can edit</button>
+      <button data-act="demo-role" data-role="viewer" aria-pressed="${state.demoRole === "viewer"}">View only</button></span>
+    <button class="link" data-act="demo-reset">Reset sample data</button></div></div>`;
+}
+function gateHTML(){
+  let body;
+  if (state.status === "loading") body = `<p class="msg">Loading results…</p>`;
+  else if (state.status === "signedOut") body = `<button class="btn-google" data-act="signin">${GOOGLE_G}Sign in with Google</button><p class="fine">Only family accounts can see these results.</p>`;
+  else if (state.status === "noAccess") body = `<p class="msg">${esc(state.user?.email || "This account")} isn't on the family list yet. Ask whoever set up the tracker to add it, then sign in again.</p><button class="btn-google" data-act="signout">Use a different account</button>`;
+  else body = `<p class="msg">${esc(state.error || "Something went wrong loading the results.")}</p><button class="btn-google" data-act="reload">Try again</button>`;
+  return `<header class="band gate"><div class="wrap"><img class="hero-icon" src="icon-512.png" alt="" onerror="this.remove()"><h1 class="title">${esc(APP_CONFIG.appTitle)}</h1><p class="team">Gymkhana results</p>${body}</div></header>`;
+}
+function render(){
+  const app = $("#app");
+  hideTip();
+  if (state.status !== "ready"){ app.innerHTML = gateHTML(); return; }
+  initSeason(); ensureRider(); ensureHorse();
+  showWho = state.rider === "all" || horsesInScope().length > 1;
+  const view = state.view === "events" ? eventsHTML() : state.view === "shows" ? showsHTML() : overviewHTML();
+  app.innerHTML = (DEMO ? demoHTML() : "") + bandHTML() + navHTML() + `<main class="wrap" id="main">${view}</main>`
+    + (state.pending ? `<div class="sync" role="status">Saved on this device. It will sync when you're back online.</div>` : "");
+  state.animateWall = false;
+  drawCharts();
+}
+function setView(v){
+  state.view = v; render();
+  const nav = $(".tabs"); if (nav){ const top = nav.getBoundingClientRect().top + window.scrollY; if (window.scrollY > top) window.scrollTo({top}); }
+}
+
+/* ---------- tooltip & toast ---------- */
+const tip = $("#tip");
+function showTip(el){
+  tip.innerHTML = el.dataset.tip; tip.classList.add("on");
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left + r.width/2 - tw/2; x = Math.max(8, Math.min(x, innerWidth - tw - 8));
+  let y = r.top - th - 6; if (y < 8) y = r.bottom + 6;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip(){ tip.classList.remove("on"); }
+document.addEventListener("pointerover", e => { const el = e.target.closest?.("[data-tip]"); if (el && e.pointerType === "mouse") showTip(el); });
+document.addEventListener("pointerout", e => { const el = e.target.closest?.("[data-tip]"); if (el && e.pointerType === "mouse") hideTip(); });
+document.addEventListener("pointerdown", e => { const el = e.target.closest?.("[data-tip]"); if (el) showTip(el); else hideTip(); }, {passive:true});
+window.addEventListener("scroll", hideTip, {passive:true});
+let toastTimer;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 3200); }
+
+/* ---------- add / edit a show day ---------- */
+function runRowHTML(r){
+  const known = EVENT_LIST.get(eventKey(r.event));
+  const opts = Object.entries(RESULT_LABELS).map(([k,v]) => `<option value="${k}"${r.status === k ? " selected" : ""}>${v}</option>`).join("");
+  const name = known ? known.name : r.event;
+  return `<fieldset class="run" data-status="${r.status}"${known ? ` data-key="${esc(eventKey(name))}" data-name="${esc(name)}"` : ""}>
+    <legend><span class="lg">${eventIcon(name)}${known ? esc(name) : "Other event"}</span></legend>
+    <div class="run-grid">
+      ${known ? "" : `<label class="f-event">Event name<input data-f="event" list="dl-events" value="${esc(r.event)}" placeholder="Event name" autocomplete="off" autocapitalize="words"></label>`}
+      <label>Time <span class="hint">(seconds)</span><input data-f="time" inputmode="decimal" value="${r.time ?? ""}" placeholder="17.482" autocomplete="off"></label>
+      <label>Result<select data-f="status">${opts}</select></label>
+      <label class="f-pen">Penalty seconds<input data-f="penalty" inputmode="decimal" value="${r.status === "penalty" ? esc(r.penalty) : 5}" autocomplete="off"></label>
+      <label>Place <span class="hint">(blank if none)</span><input data-f="place" inputmode="numeric" value="${r.place ?? ""}" placeholder="1" autocomplete="off"></label>
+    </div>
+    <p class="run-err" hidden></p>
+    <div class="run-foot"><button type="button" class="link danger" data-act="remove-run">Remove this event</button></div></fieldset>`;
+}
+const blankRun = (event = "") => ({event, time:null, status:"clean", penalty:5, place:null});
+function syncPicks(){
+  const keys = new Set([...document.querySelectorAll("#runs .run[data-key]")].map(f => f.dataset.key));
+  document.querySelectorAll(".pick-chip").forEach(c => c.setAttribute("aria-pressed", String(keys.has(c.dataset.key))));
+}
+function pickEvent(chip){
+  const box = $("#runs"), key = chip.dataset.key;
+  const row = [...box.querySelectorAll(".run[data-key]")].find(f => f.dataset.key === key);
+  if (row){ row.scrollIntoView({block:"center", behavior:"smooth"}); return; }
+  box.insertAdjacentHTML("beforeend", runRowHTML(blankRun(EVENT_LIST.get(key).name)));
+  syncPicks();
+}
+const locId = (district, location) => String(district || "") + "|" + String(location || "").trim().toLowerCase();
+let LOC_CHOICES = [];
+function locationSelectHTML(cur){
+  LOC_CHOICES = [];
+  const pre = new Set(APP_CONFIG.locations.flatMap(d => d.venues.map(v => locId(d.district, v))));
+  const seen = new Set(), recent = [], added = [];
+  [...state.shows].sort((a,b) => b.date.localeCompare(a.date)).forEach(s => {
+    if (!s.location) return;
+    const id = locId(s.district, s.location); if (seen.has(id)) return; seen.add(id);
+    if (recent.length < 4) recent.push({district:s.district, location:s.location});
+    if (!pre.has(id)) added.push({district:s.district, location:s.location});
+  });
+  const curId = cur.location ? locId(cur.district, cur.location) : "";
+  let picked = false;
+  const opt = (o, label) => {
+    const i = LOC_CHOICES.push(o) - 1, sel = !picked && curId && locId(o.district, o.location) === curId;
+    if (sel) picked = true;
+    return `<option value="${i}"${sel ? " selected" : ""}>${esc(label || o.location)}</option>`;
+  };
+  let h = `<option value="">Choose a location</option>`;
+  if (recent.length) h += `<optgroup label="Recent">${recent.map(o => opt(o, o.district ? `${o.location} (${o.district})` : o.location)).join("")}</optgroup>`;
+  for (const d of APP_CONFIG.locations) h += `<optgroup label="${esc(`${d.district} (${d.area})`)}">${d.venues.map(v => opt({district:d.district, location:v})).join("")}</optgroup>`;
+  if (added.length) h += `<optgroup label="Places you've added">${added.map(o => opt(o, o.district ? `${o.location} (${o.district})` : o.location)).join("")}</optgroup>`;
+  return h + `<option value="other">Other location…</option>`;
+}
+let lastFocus = null;
+function openForm(show, prefill = {}){
+  if (!state.riders.length){ openStable(); return; }
+  lastFocus = document.activeElement;
+  const defRider = prefill.riderId || (state.rider !== "all" && riderById(state.rider) ? state.rider : state.riders[0].id);
+  const defHorse = prefill.horseId || (state.horse !== "all" ? state.horse : riderById(defRider)?.horseId || "");
+  const s = show ? JSON.parse(JSON.stringify(show))
+    : {id:null, name:prefill.name || "", date:prefill.date || todayISO(), location:prefill.location || "", district:prefill.district || "", riderId:defRider, horseId:defHorse, runs:[]};
+  const names = [...new Set(state.shows.map(x => x.name))];
+  const others = [...new Set(state.shows.flatMap(x => x.runs.map(r => r.event.trim())))].filter(e => e && !EVENT_LIST.has(eventKey(e)));
+  const dl = (id, arr) => `<datalist id="${id}">${arr.map(v => `<option value="${esc(v)}">`).join("")}</datalist>`;
+  const picks = APP_CONFIG.events.map(ev => `<button type="button" class="chip pick-chip" data-act="pick" data-key="${esc(eventKey(ev))}" aria-pressed="false">${eventIcon(ev)}${esc(ev)}</button>`).join("");
+  const riderOpts = state.riders.map(r => `<option value="${esc(r.id)}"${r.id === s.riderId ? " selected" : ""}>${esc(r.name)}</option>`).join("")
+    + (s.riderId && !riderById(s.riderId) ? `<option value="${esc(s.riderId)}" selected>Unknown rider</option>` : "");
+  const horseOpts = `<option value="">Choose a horse</option>` + state.horses.map(h => `<option value="${esc(h.id)}"${h.id === s.horseId ? " selected" : ""}>${esc(h.name)}</option>`).join("");
+  $("#modal-root").innerHTML = `<div class="backdrop" data-act="close-bg">
+    <form class="sheet" id="show-form" role="dialog" aria-modal="true" aria-labelledby="sheet-title" novalidate data-id="${esc(s.id || "")}">
+      <div class="sheet-head"><h2 id="sheet-title">${show ? "Edit show day" : "Add show day"}</h2><button type="button" class="x" data-act="close" aria-label="Close">×</button></div>
+      <div class="sheet-body">
+        <p class="form-err" id="form-err" hidden></p>
+        <div class="grid-eq">
+          <label>Rider<select name="riderId">${riderOpts}</select></label>
+          <label>Horse<select name="horseId">${horseOpts}</select></label>
+        </div>
+        <label>Show name<input name="showName" list="dl-shows" value="${esc(s.name)}" placeholder="Fall Series #3" autocomplete="off" autocapitalize="words"></label>
+        <div class="grid2">
+          <label>Date<input name="showDate" type="date" value="${esc(s.date)}"></label>
+          <label>Location<select name="showLocationPick">${locationSelectHTML(s)}</select></label>
+        </div>
+        <label class="other-loc" hidden>New location <span class="hint">(arena name, town)</span><input name="showLocation" placeholder="Arena name, town" autocomplete="off" autocapitalize="words"></label>
+        <h3 class="runs-h">Events</h3>
+        <p class="runs-note">Tap the events being run, then fill in each result. Events with nothing filled in yet aren't saved, so you can enter results as the day goes.</p>
+        <div class="picks" role="group" aria-label="Events">${picks}</div>
+        <div id="runs">${s.runs.map(runRowHTML).join("")}</div>
+        <button type="button" class="btn-add-run" data-act="add-run">${PLUS18}Add an event that isn't listed</button>
+        ${dl("dl-shows",names)}${dl("dl-events",others)}
+      </div>
+      <div class="sheet-foot"><button type="button" class="btn-quiet" data-act="close">Cancel</button><button type="submit" class="btn-primary">Save show day</button></div>
+    </form></div>`;
+  document.body.style.overflow = "hidden";
+  syncPicks();
+  const first = $('#show-form [name="showName"]'); if (first && !show && !prefill.name) first.focus();
+}
+function closeModal(){
+  $("#modal-root").innerHTML = ""; document.body.style.overflow = "";
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+function fieldErr(input, msg){
+  input.setAttribute("aria-invalid","true");
+  const p = document.createElement("p"); p.className = "f-err"; p.textContent = msg; input.insertAdjacentElement("afterend", p);
+}
+function firstError(form){ form.querySelector('[aria-invalid="true"], .run-err:not([hidden]), .form-err:not([hidden])')?.scrollIntoView({block:"center", behavior:"smooth"}); }
+function submitForm(form){
+  form.querySelectorAll(".f-err").forEach(e => e.remove());
+  form.querySelectorAll("[aria-invalid]").forEach(e => e.removeAttribute("aria-invalid"));
+  const fe = $("#form-err"); fe.hidden = true;
+  const q = n => form.querySelector(`[name="${n}"]`);
+  const riderI = q("riderId"), horseI = q("horseId"), nameI = q("showName"), dateI = q("showDate"), locI = q("showLocation");
+  const pick = q("showLocationPick").value;
+  let location = "", district = "", ok = true, skipped = 0;
+  if (!riderI.value){ fieldErr(riderI, "Choose the rider."); ok = false; }
+  if (!horseI.value){ fieldErr(horseI, "Choose the horse."); ok = false; }
+  if (!nameI.value.trim()){ fieldErr(nameI, "Add the show name."); ok = false; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateI.value)){ fieldErr(dateI, "Pick the show date."); ok = false; }
+  if (pick === "other"){
+    location = locI.value.trim();
+    if (!location){ fieldErr(locI, "Type the location, or choose one from the list."); ok = false; }
+  } else if (pick !== ""){ const o = LOC_CHOICES[+pick]; location = o.location; district = o.district || ""; }
+  const rows = form.querySelectorAll("#runs .run"), runs = [];
+  rows.forEach(fs => {
+    const g = k => fs.querySelector(`[data-f="${k}"]`)?.value ?? "";
+    const errP = fs.querySelector(".run-err"); errP.hidden = true;
+    const ev = (fs.dataset.name || g("event")).trim(), status = g("status"), time = num(g("time")), pen = num(g("penalty")), place = num(g("place"));
+    if (time == null && place == null && status === "clean"){ skipped++; return; }   // no results yet: not saved
+    const msgs = [];
+    if (!ev) msgs.push("Add the event name.");
+    if (status === "clean" || status === "penalty"){
+      if (time == null) msgs.push("Add the time in seconds.");
+      else if (isNaN(time) || time <= 0 || time >= 600) msgs.push("Enter the time in seconds, like 17.482.");
+    } else if (time != null && (isNaN(time) || time <= 0)) msgs.push("Enter the time in seconds, like 17.482, or leave it blank.");
+    if (status === "penalty" && (pen == null || isNaN(pen) || pen < 0 || pen > 120)) msgs.push("Add the penalty seconds, like 5.");
+    if (place != null && (isNaN(place) || !Number.isInteger(place) || place < 1 || place > 99)) msgs.push("Enter the place as a whole number, like 1 or 2.");
+    if (msgs.length){ errP.textContent = msgs.join(" "); errP.hidden = false; ok = false; return; }
+    runs.push({event:ev, time: time == null || isNaN(time) ? null : time, status, penalty: status === "penalty" ? pen : 0, place: place == null ? null : place});
+  });
+  if (ok && !runs.length){
+    fe.textContent = rows.length ? "Add a time, place or result for at least one event before saving." : "Tap at least one event before saving.";
+    fe.hidden = false; ok = false;
+  }
+  if (!ok){ firstError(form); return; }
+  const show = {id: form.dataset.id || null, name: nameI.value.trim(), date: dateI.value, location, district, riderId: riderI.value, horseId: horseI.value, runs};
+  if (!inView(show.date)){ state.season = seasonOf(show.date); state.animateWall = true; }
+  if (state.rider !== "all" && state.rider !== show.riderId){ state.rider = show.riderId; setPref(show.riderId); state.animateWall = true; }
+  if (state.horse !== "all" && state.horse !== show.horseId) state.horse = "all";
+  closeModal();
+  store.save(show);
+  toast(skipped ? `Show day saved with ${plural(runs.length,"event")}. ${skipped === 1 ? "1 event without results wasn't" : `${skipped} events without results weren't`} saved.` : "Show day saved.");
+}
+function addAnotherRider(id){
+  const src = state.shows.find(x => x.id === id); if (!src) return;
+  const taken = new Set(state.shows.filter(x => x.date === src.date && x.name === src.name).map(x => x.riderId));
+  const next = state.riders.find(r => !taken.has(r.id)) || state.riders[0];
+  openForm(null, {name:src.name, date:src.date, location:src.location, district:src.district, riderId:next.id, horseId:next.horseId});
+}
+function confirmDelete(id){
+  const s = state.shows.find(x => x.id === id); if (!s) return;
+  lastFocus = document.activeElement;
+  const who = state.riders.length > 1 ? ` for ${riderName(s.riderId)}` : "";
+  $("#modal-root").innerHTML = `<div class="backdrop" data-act="close-bg"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d">
+    <h2 id="dlg-t">Delete ${esc(s.name)}${esc(who)}?</h2><p id="dlg-d">This removes the show day and its ${plural(s.runs.length,"run")} for everyone.</p>
+    <div class="dialog-actions"><button class="btn-quiet" data-act="close">Keep it</button><button class="btn-danger" data-act="confirm-delete" data-id="${esc(id)}">Delete show day</button></div></div></div>`;
+  document.body.style.overflow = "hidden";
+  $(".dialog .btn-quiet").focus();
+}
+
+/* ---------- riders & horses screen ---------- */
+function horseOptionsHTML(selected){
+  const box = document.getElementById("horse-rows");
+  const list = box ? [...box.querySelectorAll(".st-row")].map(r => ({id:r.dataset.id, name:r.querySelector('[data-f="name"]').value.trim()})) : state.horses;
+  return `<option value="">No usual horse</option>` + list.map(h => `<option value="${esc(h.id)}"${h.id === selected ? " selected" : ""}>${esc(h.name || "New horse")}</option>`).join("");
+}
+function refreshHorseSelects(){
+  document.querySelectorAll('#rider-rows select[data-f="horse"]').forEach(sel => { const v = sel.value; sel.innerHTML = horseOptionsHTML(v); });
+}
+const riderRowHTML = r => `<div class="st-row" data-kind="rider" data-id="${esc(r.id)}">
+    <label>Name<input data-f="name" value="${esc(r.name)}" placeholder="Rider's first name" autocomplete="off" autocapitalize="words"></label>
+    <label>Usual horse<select data-f="horse">${horseOptionsHTML(r.horseId)}</select></label>
+    <button type="button" class="link danger st-del" data-act="st-del">Delete</button>
+    <p class="run-err" hidden></p></div>`;
+const horseRowHTML = h => `<div class="st-row" data-kind="horse" data-id="${esc(h.id)}">
+    <label>Name<input data-f="name" value="${esc(h.name)}" placeholder="Horse's name" autocomplete="off" autocapitalize="words"></label>
+    <button type="button" class="link danger st-del" data-act="st-del">Delete</button>
+    <p class="run-err" hidden></p></div>`;
+function openStable(){
+  lastFocus = document.activeElement;
+  const fresh = !state.riders.length && !state.horses.length;
+  const horses = fresh ? [{id:store.newId("horses"), name:""}] : state.horses;
+  $("#modal-root").innerHTML = `<div class="backdrop" data-act="close-bg">
+    <form class="sheet" id="stable-form" role="dialog" aria-modal="true" aria-labelledby="st-title" novalidate>
+      <div class="sheet-head"><h2 id="st-title">Riders and horses</h2><button type="button" class="x" data-act="close" aria-label="Close">×</button></div>
+      <div class="sheet-body">
+        <h3 class="runs-h first">Riders</h3>
+        <p class="runs-note">A rider's usual horse is filled in for you when you add a show day. You can still pick a different horse that day.</p>
+        <div id="rider-rows"></div>
+        <button type="button" class="btn-add-run" data-act="st-add-rider">${PLUS18}Add a rider</button>
+        <h3 class="runs-h">Horses</h3>
+        <div id="horse-rows">${horses.map(horseRowHTML).join("")}</div>
+        <button type="button" class="btn-add-run" data-act="st-add-horse">${PLUS18}Add a horse</button>
+      </div>
+      <div class="sheet-foot"><button type="button" class="btn-quiet" data-act="close">Cancel</button><button type="submit" class="btn-primary">Save changes</button></div>
+    </form></div>`;
+  const riders = fresh ? [{id:store.newId("riders"), name:"", horseId:""}] : state.riders;
+  $("#rider-rows").innerHTML = riders.map(riderRowHTML).join("");     // after the horse rows exist, so the menus list them
+  document.body.style.overflow = "hidden";
+  if (fresh) $('#rider-rows [data-f="name"]').focus();
+}
+function deleteStableRow(row){
+  const kind = row.dataset.kind, id = row.dataset.id;
+  const used = state.shows.filter(s => (kind === "rider" ? s.riderId : s.horseId) === id).length;
+  if (used){
+    const err = row.querySelector(".run-err");
+    err.textContent = kind === "rider"
+      ? `This rider has ${plural(used,"show day")} saved, so they can't be deleted. You can change the name instead.`
+      : `This horse is in ${plural(used,"show day")}, so it can't be deleted. You can change the name instead.`;
+    err.hidden = false; return;
+  }
+  row.remove();
+  if (kind === "horse") refreshHorseSelects();
+}
+function submitStable(form){
+  let ok = true;
+  form.querySelectorAll(".st-row .run-err").forEach(p => p.hidden = true);
+  const read = sel => [...form.querySelectorAll(`${sel} .st-row`)].map(row => ({row, id:row.dataset.id,
+    name:row.querySelector('[data-f="name"]').value.trim(), horseId:row.querySelector('[data-f="horse"]')?.value || ""}));
+  const check = (list, kind, existing) => {
+    const seen = new Set();
+    return list.filter(x => {
+      const err = x.row.querySelector(".run-err");
+      if (!x.name){
+        if (existing.some(e => e.id === x.id)){ err.textContent = "Add a name, or use Delete."; err.hidden = false; ok = false; }
+        return false;                                   // a new row left blank is simply skipped
+      }
+      const k = x.name.toLowerCase();
+      if (seen.has(k)){ err.textContent = `There's already a ${kind} named ${x.name}.`; err.hidden = false; ok = false; return false; }
+      seen.add(k); return true;
+    });
+  };
+  const riders = check(read("#rider-rows"), "rider", state.riders), horses = check(read("#horse-rows"), "horse", state.horses);
+  if (!ok){ firstError(form); return; }
+  const horseIds = new Set(horses.map(h => h.id));
+  store.saveStable({
+    riders: riders.map((r,i) => ({id:r.id, name:r.name, horseId: horseIds.has(r.horseId) ? r.horseId : "", order:i+1})),
+    horses: horses.map(h => ({id:h.id, name:h.name})),
+    deleteRiders: state.riders.filter(r => !riders.some(x => x.id === r.id)).map(r => r.id),
+    deleteHorses: state.horses.filter(h => !horses.some(x => x.id === h.id)).map(h => h.id)
+  });
+  closeModal();
+  toast("Riders and horses saved.");
+}
+
+/* ---------- CSV backup ---------- */
+function downloadCSV(){
+  const rows = [["Date","Show","Location","District","Rider","Horse","Event","Time (sec)","Result","Penalty (sec)","Final time (sec)","Place"]];
+  [...state.shows].sort((a,b) => a.date.localeCompare(b.date) || riderOrder(a.riderId) - riderOrder(b.riderId)).forEach(s => s.runs.forEach(r =>
+    rows.push([s.date, s.name, s.location, s.district, riderName(s.riderId), horseName(s.horseId), r.event, r.time ?? "", RESULT_LABELS[r.status], r.status === "penalty" ? r.penalty : "", finalTime(r) ?? "", r.place ?? ""])));
+  const cell = v => { v = String(v); if (/^[=+@]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+  const blob = new Blob(["﻿" + rows.map(r => r.map(cell).join(",")).join("\r\n")], {type:"text/csv"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "gymkhana-show-results.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act],[data-view],[data-event]"); if (!t) return;
+  if (t.dataset.view){ setView(t.dataset.view); return; }
+  if (t.dataset.event && !t.dataset.act){ state.event = t.dataset.event; setView("events"); return; }
+  const id = t.dataset.id;
+  switch (t.dataset.act){
+    case "add": openForm(); break;
+    case "add-same": addAnotherRider(id); break;
+    case "edit": openForm(state.shows.find(s => s.id === id)); break;
+    case "delete": confirmDelete(id); break;
+    case "confirm-delete": closeModal(); store.remove(id); toast("Show day deleted."); break;
+    case "close": closeModal(); break;
+    case "close-bg": if (e.target === t) closeModal(); break;
+    case "pick": pickEvent(t); break;
+    case "add-run": { const box = $("#runs"); box.insertAdjacentHTML("beforeend", runRowHTML(blankRun())); box.lastElementChild.querySelector('[data-f="event"]').focus(); break; }
+    case "remove-run": t.closest(".run").remove(); syncPicks(); break;
+    case "rider": state.rider = id; state.horse = "all"; setPref(id); state.animateWall = true; render(); break;
+    case "horse": state.horse = id; state.animateWall = true; render(); break;
+    case "stable": openStable(); break;
+    case "st-add-rider": { const box = $("#rider-rows"); box.insertAdjacentHTML("beforeend", riderRowHTML({id:store.newId("riders"), name:"", horseId:""})); box.lastElementChild.querySelector("input").focus(); break; }
+    case "st-add-horse": { const box = $("#horse-rows"); box.insertAdjacentHTML("beforeend", horseRowHTML({id:store.newId("horses"), name:""})); refreshHorseSelects(); box.lastElementChild.querySelector("input").focus(); break; }
+    case "st-del": deleteStableRow(t.closest(".st-row")); break;
+    case "csv": downloadCSV(); break;
+    case "signin": store.signIn(); break;
+    case "signout": store.signOut(); break;
+    case "reload": location.reload(); break;
+    case "demo-role": state.demoRole = t.dataset.role; state.role = state.demoRole; render(); break;
+    case "demo-reset": store.reset(); toast("Sample data restored."); break;
+  }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "season"){
+    state.season = t.value;
+    if (state.season === "custom"){
+      if (!state.from) state.from = seasonStart(seasonOf(todayISO()));
+      if (!state.to) state.to = todayISO();
+    }
+    state.animateWall = true; render(); return;
+  }
+  if (t.id === "range-from" || t.id === "range-to"){
+    const v = t.value; if (v && !isValidISO(v)) return;      // wait until a full date is typed
+    state[t.id === "range-from" ? "from" : "to"] = v;
+    clearTimeout(rangeTimer);
+    rangeTimer = setTimeout(() => { const id = document.activeElement?.id; render(); if (id) document.getElementById(id)?.focus(); }, 500);
+    return;
+  }
+  if (t.matches('[data-f="status"]')) t.closest(".run").dataset.status = t.value;
+  if (t.name === "riderId"){ const r = riderById(t.value); if (r?.horseId && horseById(r.horseId)) $('#show-form [name="horseId"]').value = r.horseId; }
+  if (t.name === "showLocationPick"){
+    const box = $(".other-loc"), other = t.value === "other";
+    box.hidden = !other; if (other) box.querySelector("input").focus();
+  }
+});
+document.addEventListener("input", e => { if (e.target.closest?.("#horse-rows")) refreshHorseSelects(); });
+document.addEventListener("submit", e => {
+  if (e.target.id === "show-form"){ e.preventDefault(); submitForm(e.target); }
+  if (e.target.id === "stable-form"){ e.preventDefault(); submitStable(e.target); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal-root").firstChild) closeModal(); });
+let lastW = innerWidth, rt, rangeTimer;
+addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(drawCharts, 150); });
+
+/* ---------- data: preview mode (no Firebase yet) ---------- */
+function sampleData(){
+  let seed = 11;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pace = {"Barrels":[18.9,17.2], "Birangle":[15.6,14.1], "Figure 8 Flags":[13.4,11.9], "Figure 8 Stakes":[12.6,11.2],
+    "Hurry Scurry":[10.8,9.4], "Keyhole":[9.7,8.3], "Poles 1":[25.1,22.7], "Poles 2":[24.2,21.9], "Quadrangle":[22.8,20.6],
+    "Speed Ball":[11.9,10.4], "Speed Barrels":[10.6,9.3], "Single Stake Race":[11.8,10.4], "Big T":[14.6,13.1]};
+  const NORCO = ["Ingalls Park, Norco","District 20"], CRC = ["California Ranch Company (CRC Ranch), Temecula","District 33"];
+  const plan = [   // date, show, [location, district], rider, horse, events
+    ["2025-09-20","Harvest Speed Classic",NORCO,"r1","h1",["Barrels","Poles 1","Keyhole","Speed Barrels"]],
+    ["2025-10-18","Fall Finals",CRC,"r1","h1",["Barrels","Poles 2","Single Stake Race","Keyhole","Hurry Scurry"]],
+    ["2025-10-18","Fall Finals",CRC,"r2","h2",["Barrels","Poles 2","Keyhole"]],
+    ["2026-03-14","Spring Series #1",NORCO,"r1","h1",["Barrels","Poles 1","Keyhole","Figure 8 Flags","Single Stake Race","Speed Ball","Big T"]],
+    ["2026-04-11","Spring Series #2",NORCO,"r1","h1",["Barrels","Poles 2","Birangle","Figure 8 Stakes","Hurry Scurry","Quadrangle","Speed Barrels"]],
+    ["2026-04-11","Spring Series #2",NORCO,"r2","h2",["Barrels","Poles 2","Birangle","Speed Barrels"]],
+    ["2026-05-09","Spring Fling Gymkhana",["Lakeside Equestrian Center, Lakeside","District 5"],"r1","h1",["Barrels","Poles 1","Keyhole","Speed Ball","Big T"]],
+    ["2026-06-13","Spring Series #3",NORCO,"r1","h1",["Barrels","Poles 1","Keyhole","Figure 8 Flags","Single Stake Race","Speed Barrels","Quadrangle"]],
+    ["2026-06-13","Spring Series #3",NORCO,"r2","h2",["Barrels","Poles 1","Keyhole"]],
+    ["2026-07-18","Summer Sizzler",["KFR Ranch, Warner Springs","District 33"],"r1","h2",["Barrels","Poles 2","Birangle","Hurry Scurry"]],
+    ["2026-08-22","Twilight Gymkhana",["Pillsbury Ranch, Lakeside","District 5"],"r1","h1",["Barrels","Poles 1","Figure 8 Stakes","Speed Ball","Big T","Keyhole"]],
+    ["2026-08-22","Twilight Gymkhana",["Pillsbury Ranch, Lakeside","District 5"],"r2","h2",["Barrels","Poles 1","Speed Ball","Big T"]],
+    ["2026-09-19","Fall Series #1",NORCO,"r1","h1",["Barrels","Poles 2","Keyhole","Figure 8 Flags","Single Stake Race","Quadrangle","Speed Barrels"]],
+    ["2026-10-17","Fall Classic",CRC,"r1","h1",["Barrels","Poles 1","Birangle","Figure 8 Stakes","Hurry Scurry","Speed Ball","Big T"]],
+    ["2026-10-17","Fall Classic",CRC,"r2","h2",["Barrels","Poles 1","Birangle","Hurry Scurry","Speed Ball"]],
+    ["2026-11-14","Fall Series #2",NORCO,"r1","h1",["Barrels","Poles 2","Keyhole","Figure 8 Flags","Speed Barrels","Quadrangle","Single Stake Race"]],
+    ["2026-11-14","Fall Series #2",NORCO,"r2","h2",["Barrels","Poles 2","Keyhole","Quadrangle"]]
+  ];
+  const t0 = parseISO(plan[0][0]).getTime(), t1 = parseISO(plan[plan.length-1][0]).getTime();
+  const shows = plan.map(([date, name, [location, district], riderId, horseId, evs], i) => {
+    const prog = (parseISO(date).getTime() - t0)/(t1 - t0);
+    const slower = riderId === "r2" ? 1.05 : horseId === "h2" ? 1.03 : 1;
+    return { id:"s" + (i+1), name, date, location, district, riderId, horseId,
+      runs: evs.map(ev => {
+        const [slow, fast] = pace[ev];
+        const time = Math.round((slow + (fast-slow)*prog + (rnd()-0.5)*0.07*slow) * slower * 1000) / 1000;
+        const roll = rnd();
+        if (roll < 0.06) return {event:ev, time:null, status:"nt", penalty:0, place:null};
+        if (roll < 0.17) return {event:ev, time, status:"penalty", penalty:5, place: rnd() < 0.5 ? null : 7 + Math.floor(rnd()*2)};
+        const rel = (time - fast)/(slow - fast);
+        const place = Math.max(1, Math.round(1 + rel*4.5 + (rnd()-0.5)*3));
+        return {event:ev, time, status:"clean", penalty:0, place: place > 8 ? null : place};
+      }) };
+  });
+  return {
+    riders: [{id:"r1", name:"Hope", horseId:"h1", order:1}, {id:"r2", name:"Jena", horseId:"h2", order:2}],
+    horses: [{id:"h1", name:"Hershey"}, {id:"h2", name:"Chino"}],
+    shows
+  };
+}
+const demoStore = {
+  key: "gymkhana-tracker-preview-v5",
+  load(){
+    try { const raw = JSON.parse(localStorage.getItem(this.key) || "null"); if (raw && Array.isArray(raw.shows)) return raw; } catch(e){}
+    return sampleData();
+  },
+  apply(d){
+    state.shows = d.shows.map(normalizeShow); state.riders = d.riders.map(normalizeRider); state.horses = d.horses.map(normalizeHorse); sortStable();
+  },
+  persist(){ try { localStorage.setItem(this.key, JSON.stringify({shows:state.shows, riders:state.riders, horses:state.horses})); } catch(e){} },
+  start(){ this.apply(this.load()); state.role = state.demoRole; state.status = "ready"; render(); },
+  newId(kind){ return kind[0] + Date.now().toString(36) + Math.random().toString(36).slice(2,7); },
+  save(show){
+    if (!show.id) show.id = this.newId("shows");
+    const i = state.shows.findIndex(s => s.id === show.id), clean = normalizeShow(show);
+    if (i >= 0) state.shows[i] = clean; else state.shows.push(clean);
+    this.persist(); render();
+  },
+  remove(id){ state.shows = state.shows.filter(s => s.id !== id); this.persist(); render(); },
+  saveStable(c){ state.riders = c.riders.map(normalizeRider); state.horses = c.horses.map(normalizeHorse); sortStable(); this.persist(); render(); },
+  reset(){ try { localStorage.removeItem(this.key); } catch(e){} this.apply(sampleData()); state.season = null; state.rider = null; state.horse = "all"; state.animateWall = true; render(); },
+  signIn(){}, signOut(){}
+};
+
+/* ---------- data: live mode (Firebase) ---------- */
+const liveStore = {
+  A:null, F:null, auth:null, db:null, unsubs:[],
+  async start(){
+    render();
+    try {
+      const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+      const [App, A, F] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
+      const app = App.initializeApp(APP_CONFIG.firebase);
+      this.A = A; this.F = F; this.auth = A.getAuth(app);
+      try { this.db = F.initializeFirestore(app, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }
+      catch(e){ this.db = F.getFirestore(app); }
+      A.getRedirectResult(this.auth).catch(err => this.authError(err));
+      A.onAuthStateChanged(this.auth, user => this.onUser(user));
+    } catch(err){
+      state.status = "error"; state.error = "The results couldn't load. Check your internet connection, then try again.";
+      console.error(err); render();
+    }
+  },
+  async onUser(user){
+    this.unsubs.forEach(u => u()); this.unsubs = [];
+    if (!user){ state.user = null; state.role = null; state.status = "signedOut"; render(); return; }
+    state.user = {email: user.email || "", name: user.displayName || ""};
+    const F = this.F;
+    try {
+      const snap = await F.getDoc(F.doc(this.db, "members", state.user.email.toLowerCase()));
+      const data = snap.exists() ? snap.data() : {};
+      if (data.role !== "editor" && data.role !== "viewer"){ state.status = "noAccess"; render(); return; }
+      state.role = data.role; state.memberRider = String(data.rider || "");
+      const loaded = {}, pending = {};
+      const listen = (name, apply) => F.onSnapshot(F.collection(this.db, name), {includeMetadataChanges:true}, qs => {
+        apply(qs.docs.map(d => ({id:d.id, ...d.data()})));
+        loaded[name] = true; pending[name] = qs.metadata.hasPendingWrites;
+        state.pending = Object.values(pending).some(Boolean);
+        if (!(loaded.shows && loaded.riders && loaded.horses)) return;
+        if (state.status !== "ready") state.animateWall = true;
+        state.status = "ready"; render();
+      }, err => this.dataError(err));
+      this.unsubs = [
+        listen("riders", docs => { state.riders = docs.map(normalizeRider); sortStable(); }),
+        listen("horses", docs => { state.horses = docs.map(normalizeHorse); sortStable(); }),
+        listen("shows",  docs => { state.shows = docs.map(normalizeShow); })
+      ];
+    } catch(err){ this.dataError(err); }
+  },
+  dataError(err){
+    console.error(err);
+    if (err.code === "permission-denied"){ state.status = "noAccess"; }
+    else { state.status = "error"; state.error = "The results couldn't load right now. Check your signal, then try again."; }
+    render();
+  },
+  authError(err){
+    if (!err || ["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(err.code)) return;
+    console.error(err);
+    toast(err.code === "auth/unauthorized-domain"
+      ? "This web address isn't on Firebase's authorized domains list yet (SETUP.md, step 9)."
+      : "Sign-in didn't finish. Try again.");
+  },
+  signIn(){
+    const p = new this.A.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"});
+    this.A.signInWithPopup(this.auth, p).catch(err => {
+      if (err.code === "auth/popup-blocked") this.A.signInWithRedirect(this.auth, p); else this.authError(err);
+    });
+  },
+  signOut(){ this.A.signOut(this.auth); state.season = null; state.rider = null; state.horse = "all"; state.view = "overview"; },
+  newId(kind){ return this.F.doc(this.F.collection(this.db, kind)).id; },
+  failed(err){ console.error(err); toast(err.code === "permission-denied" ? "This account can view results but not change them." : "That change didn't save. Try again."); },
+  save(show){
+    const F = this.F;
+    const ref = show.id ? F.doc(this.db, "shows", show.id) : F.doc(F.collection(this.db, "shows"));
+    F.setDoc(ref, {name:show.name, date:show.date, location:show.location, district:show.district || "", riderId:show.riderId, horseId:show.horseId,
+      runs:show.runs, updatedAt:F.serverTimestamp(), updatedBy:state.user.email}).catch(err => this.failed(err));
+  },
+  remove(id){ this.F.deleteDoc(this.F.doc(this.db, "shows", id)).catch(err => this.failed(err)); },
+  saveStable(c){
+    const F = this.F, b = F.writeBatch(this.db);
+    for (const r of c.riders){ const o = riderById(r.id); if (!o || o.name !== r.name || o.horseId !== r.horseId || o.order !== r.order) b.set(F.doc(this.db, "riders", r.id), {name:r.name, horseId:r.horseId, order:r.order}); }
+    for (const h of c.horses){ const o = horseById(h.id); if (!o || o.name !== h.name) b.set(F.doc(this.db, "horses", h.id), {name:h.name}); }
+    c.deleteRiders.forEach(id => b.delete(F.doc(this.db, "riders", id)));
+    c.deleteHorses.forEach(id => b.delete(F.doc(this.db, "horses", id)));
+    b.commit().catch(err => this.failed(err));
+  },
+  reset(){}
+};
+
+store = DEMO ? demoStore : liveStore;
+store.start();
+</script>
+</body>
+</html>
